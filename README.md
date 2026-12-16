@@ -26,9 +26,9 @@ Open http://localhost:5173. Demo logins:
 
 | What | Command |
 | --- | --- |
-| Backend (77 tests, real Postgres) | `docker compose up -d db`, then in `backend/`: `TEST_DATABASE_URL=postgresql+psycopg://alcovia:alcovia@localhost:5432/alcovia_test pytest` |
-| Frontend unit and component tests (13) | `cd frontend && npm test` |
-| End-to-end (Playwright, against the running stack) | `cd frontend && npx playwright test` |
+| Backend (84 tests, real Postgres) | `docker compose up -d db`, then in `backend/`: `TEST_DATABASE_URL=postgresql+psycopg://alcovia:alcovia@localhost:5432/alcovia_test pytest` |
+| Frontend unit and component tests (22) | `cd frontend && npm test` |
+| End-to-end (3, Playwright, against the running stack; resets demo data) | `cd frontend && npx playwright test` |
 | CI | `.github/workflows/ci.yml` runs lint, `alembic check`, pytest, typecheck, vitest, build and e2e |
 
 ## Architecture

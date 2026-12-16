@@ -1,7 +1,9 @@
 """Pure business-rule tests: quiet hours, backoff, policy, templates, questionnaire engine."""
 
 import copy
+import json
 from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +14,7 @@ from app.modules.questionnaire.engine import (
     DEFAULT_DEFINITION,
     Definition,
     DefinitionError,
+    normalize_definition,
     validate_definition,
     walk,
 )
@@ -182,3 +185,29 @@ def test_missing_termination_rejected():
     ]}
     errors = _errors(d)
     assert "Circular" in errors
+
+
+# The seeded tree omits optional fields, which once crashed the admin editor. The frontend tests
+# render this exact data, so the copy they use must not drift from the real seed.
+FRONTEND_FIXTURE = Path(__file__).parents[2] / "frontend/tests/fixtures/seeded-questionnaire.json"
+
+
+def test_frontend_fixture_matches_the_seed():
+    assert json.loads(FRONTEND_FIXTURE.read_text(encoding="utf-8")) == DEFAULT_DEFINITION
+
+
+def test_normalize_fills_optional_fields_without_changing_the_rules():
+    before = copy.deepcopy(DEFAULT_DEFINITION)
+    out = normalize_definition(DEFAULT_DEFINITION)
+    assert DEFAULT_DEFINITION == before
+    for q in out["questions"]:
+        assert isinstance(q["options"], list) and isinstance(q["branches"], list)
+        assert "default_next" in q and isinstance(q["required"], bool)
+    assert validate_definition(out) == validate_definition(DEFAULT_DEFINITION)
+
+
+@pytest.mark.parametrize("raw", [{}, {"questions": None}, {"questions": ["x"]}, {"questions": [{"branches": None}]}])
+def test_normalize_tolerates_broken_drafts(raw):
+    assert isinstance(normalize_definition(raw)["questions"], list)
+    with pytest.raises(DefinitionError):
+        validate_definition(normalize_definition(raw))

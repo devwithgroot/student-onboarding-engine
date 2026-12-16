@@ -81,6 +81,28 @@ class Definition(BaseModel):
         return {q.id: q for q in self.questions}
 
 
+def normalize_definition(raw: dict) -> dict:
+    """Fill in omitted optional fields so API clients always get the documented shape.
+
+    Works on invalid drafts too, so it only touches missing/null fields and leaves wrongly typed
+    values for `validate_definition` to report. Returns a new dict; the stored one is not changed.
+    """
+    questions = raw.get("questions") or []
+    if isinstance(questions, list):
+        questions = [_normalize_question(q) if isinstance(q, dict) else q for q in questions]
+    return {**raw, "questions": questions}
+
+
+def _normalize_question(q: dict) -> dict:
+    return {
+        **q,
+        "options": [] if q.get("options") is None else q["options"],
+        "required": True if q.get("required") is None else q["required"],
+        "branches": [] if q.get("branches") is None else q["branches"],
+        "default_next": q.get("default_next"),
+    }
+
+
 class DefinitionError(Exception):
     def __init__(self, errors: list[str]):
         super().__init__("; ".join(errors))

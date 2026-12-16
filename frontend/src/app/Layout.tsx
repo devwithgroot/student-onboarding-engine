@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Badge, cx } from "../components/ui";
 import { api } from "../services/api";
 import type { DemoState } from "../types/api";
@@ -50,6 +51,7 @@ function ClockBar() {
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen">
       <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block">
@@ -90,7 +92,9 @@ export function Layout() {
           </div>
         </header>
         <main className="flex-1 p-6">
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

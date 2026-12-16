@@ -168,3 +168,21 @@ def test_in_progress_session_stays_pinned_to_its_version(client, worker, admin):
     assert client.post(f"/api/admin/questionnaires/{draft['id']}/publish", headers=admin).status_code == 200
     screen = client.get("/api/app/me", headers=student).json()["questionnaire"]
     assert screen["version"] == 1 and not screen["question"]["text"].startswith("CHANGED")
+
+
+def test_admin_questionnaire_api_always_returns_complete_questions(client, admin):
+    def check(version):
+        assert version["definition"]["questions"]
+        for q in version["definition"]["questions"]:
+            assert isinstance(q["options"], list) and isinstance(q["branches"], list), q["id"]
+            assert {"required", "default_next"} <= q.keys()
+
+    check(client.get("/api/admin/questionnaires", headers=admin).json()[0])
+    draft = client.post("/api/admin/questionnaires/drafts", headers=admin).json()
+    check(draft)
+    sparse = {"start": "q_one", "questions": [{"id": "q_one", "text": "Anything?", "type": "text"}]}
+    saved = client.put(f"/api/admin/questionnaires/{draft['id']}", json={"title": "Sparse", "definition": sparse},
+                       headers=admin).json()
+    assert saved["errors"] == []
+    check(saved)
+    check(client.post(f"/api/admin/questionnaires/{draft['id']}/publish", headers=admin).json())

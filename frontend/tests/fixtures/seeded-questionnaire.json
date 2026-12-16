@@ -1,0 +1,170 @@
+{
+  "start": "competitive_exam",
+  "completion_message": "Thanks! Your mentor will use this to plan your first week.",
+  "questions": [
+    {
+      "id": "competitive_exam",
+      "text": "Are you preparing for a competitive examination?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "question": "competitive_exam",
+            "op": "eq",
+            "value": "yes"
+          },
+          "goto": "which_exam"
+        }
+      ],
+      "default_next": "interests"
+    },
+    {
+      "id": "which_exam",
+      "text": "Which examination are you preparing for?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "jee",
+          "label": "JEE"
+        },
+        {
+          "value": "neet",
+          "label": "NEET"
+        },
+        {
+          "value": "cuet",
+          "label": "CUET"
+        },
+        {
+          "value": "olympiad",
+          "label": "Olympiads"
+        },
+        {
+          "value": "other",
+          "label": "Other"
+        }
+      ],
+      "show_if": {
+        "question": "competitive_exam",
+        "op": "eq",
+        "value": "yes"
+      },
+      "default_next": "exam_hours"
+    },
+    {
+      "id": "exam_hours",
+      "text": "How many hours a week do you currently spend on exam preparation?",
+      "type": "number",
+      "min": 0,
+      "max": 80,
+      "show_if": {
+        "question": "competitive_exam",
+        "op": "eq",
+        "value": "yes"
+      },
+      "branches": [
+        {
+          "when": {
+            "question": "exam_hours",
+            "op": "gte",
+            "value": 25
+          },
+          "goto": "coaching"
+        }
+      ],
+      "default_next": "study_time"
+    },
+    {
+      "id": "coaching",
+      "text": "Do you attend a coaching institute?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ],
+      "show_if": {
+        "question": "competitive_exam",
+        "op": "eq",
+        "value": "yes"
+      },
+      "default_next": "study_time"
+    },
+    {
+      "id": "interests",
+      "text": "Which areas would you like to grow in?",
+      "type": "multi_choice",
+      "options": [
+        {
+          "value": "entrepreneurship",
+          "label": "Starting a business"
+        },
+        {
+          "value": "communication",
+          "label": "Communication & public speaking"
+        },
+        {
+          "value": "fitness",
+          "label": "Health & fitness"
+        },
+        {
+          "value": "creativity",
+          "label": "Arts & creativity"
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "question": "interests",
+            "op": "contains",
+            "value": "entrepreneurship"
+          },
+          "goto": "business_idea"
+        }
+      ],
+      "default_next": "study_time"
+    },
+    {
+      "id": "business_idea",
+      "text": "Do you already have a business idea you'd like to try?",
+      "type": "text",
+      "required": false,
+      "default_next": "study_time"
+    },
+    {
+      "id": "study_time",
+      "text": "When do you usually study?",
+      "type": "single_choice",
+      "options": [
+        {
+          "value": "morning",
+          "label": "Morning"
+        },
+        {
+          "value": "afternoon",
+          "label": "Afternoon"
+        },
+        {
+          "value": "evening",
+          "label": "Evening"
+        }
+      ],
+      "default_next": null
+    }
+  ]
+}

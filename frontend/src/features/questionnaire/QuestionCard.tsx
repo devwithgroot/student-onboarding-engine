@@ -27,7 +27,7 @@ export function QuestionCard({ q, index, all, onChange, onRemove, onMove, readOn
           </div>
         )}
       </div>
-      <div className="grid gap-3 sm:grid-cols-[1fr,12rem]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
         <Field label="Question text" htmlFor={`t-${q.id}`}>
           <input id={`t-${q.id}`} className={inputClass} value={q.text} onChange={(e) => onChange({ ...q, text: e.target.value })} />
         </Field>

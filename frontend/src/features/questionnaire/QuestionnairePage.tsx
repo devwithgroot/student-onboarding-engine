@@ -4,6 +4,7 @@ import { Badge, Button, Card, ConfirmDialog, ErrorBox, Field, inputClass, Loadin
 import { api } from "../../services/api";
 import type { QuestionnaireDefinition, QuestionnaireVersion } from "../../types/api";
 import { fmtDateTime } from "../../utils/format";
+import { normalizeDefinition, shapeError } from "./definition";
 import { QuestionCard } from "./QuestionCard";
 
 export function QuestionnairePage() {
@@ -26,8 +27,10 @@ export function QuestionnairePage() {
   useEffect(() => {
     if (selected) {
       setTitle(selected.title);
-      setDef(structuredClone(selected.definition));
-      setJsonText(JSON.stringify(selected.definition, null, 2));
+      const definition = normalizeDefinition(selected.definition);
+      setDef(definition);
+      setJsonText(JSON.stringify(definition, null, 2));
+      setJsonError(null);
       setErrors([]);
     }
   }, [selected?.id, selected?.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -113,8 +116,8 @@ export function QuestionnairePage() {
         actions={
           isDraft && (
             <>
-              <Button size="sm" loading={saveDraft.isPending} onClick={() => saveDraft.mutate()}>Save draft</Button>
-              <Button size="sm" variant="primary" disabled={errors.length > 0} onClick={() => setConfirmPublish(true)}>Publish</Button>
+              <Button size="sm" disabled={jsonError !== null} loading={saveDraft.isPending} onClick={() => saveDraft.mutate()}>Save draft</Button>
+              <Button size="sm" variant="primary" disabled={errors.length > 0 || jsonError !== null} onClick={() => setConfirmPublish(true)}>Publish</Button>
             </>
           )
         }
@@ -152,6 +155,7 @@ export function QuestionnairePage() {
             <button key={t} className={`px-3 py-1 ${tab === t ? "bg-indigo-600 text-white" : "bg-white"}`}
               onClick={() => {
                 if (t === "json") setJsonText(JSON.stringify(def, null, 2));
+                setJsonError(null);
                 setTab(t);
               }}>
               {t === "visual" ? "Editor" : "JSON"}
@@ -187,13 +191,15 @@ export function QuestionnairePage() {
               onChange={(e) => {
                 setJsonText(e.target.value);
                 try {
-                  setDef(JSON.parse(e.target.value));
-                  setJsonError(null);
+                  const parsed: unknown = JSON.parse(e.target.value);
+                  const problem = shapeError(parsed);
+                  setJsonError(problem);
+                  if (!problem) setDef(normalizeDefinition(parsed));
                 } catch (err) {
-                  setJsonError((err as Error).message);
+                  setJsonError(`JSON syntax: ${(err as Error).message}`);
                 }
               }} />
-            {jsonError && <p className="text-xs text-rose-600">JSON syntax: {jsonError}</p>}
+            {jsonError && <p className="text-xs text-rose-600">{jsonError}</p>}
           </div>
         )}
         {saveDraft.error ? <ErrorBox error={saveDraft.error} /> : null}

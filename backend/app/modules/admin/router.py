@@ -18,6 +18,7 @@ from app.modules.notifications.templates import ALLOWED_PLACEHOLDERS
 from app.modules.onboarding import service as onboarding
 from app.modules.onboarding.public_router import _phone
 from app.modules.questionnaire import service as questionnaire
+from app.modules.questionnaire.engine import normalize_definition
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -251,7 +252,8 @@ def update_template(key: str, body: TemplateIn, p: Principal = Depends(require_a
 
 
 def _version_dict(v) -> dict:
-    return {"id": v.id, "version": v.version, "title": v.title, "status": v.status, "definition": v.definition,
+    return {"id": v.id, "version": v.version, "title": v.title, "status": v.status,
+            "definition": normalize_definition(v.definition),
             "created_by": v.created_by, "created_at": v.created_at, "updated_at": v.updated_at,
             "published_at": v.published_at}
 
