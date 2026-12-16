@@ -1,0 +1,71 @@
+name: alcovia
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://alcovia:alcovia@db:5432/alcovia
+  TEST_DATABASE_URL: postgresql+psycopg://alcovia:alcovia@db:5432/alcovia_test
+  SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
+  RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-whsec_local_demo}
+  PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
+  PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:5173}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+  DEMO_MODE: ${DEMO_MODE:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: alcovia
+      POSTGRES_PASSWORD: alcovia
+      POSTGRES_DB: alcovia
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alcovia -d alcovia"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker.main"]
+    environment: *backend-env
+    depends_on:
+      backend:
+        condition: service_healthy   # migrations and seed have run
+    restart: unless-stopped
+    healthcheck:
+      # Healthy if the worker heartbeat (written every ~5s) is fresh.
+      test: ["CMD", "python", "-m", "app.worker.healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:
