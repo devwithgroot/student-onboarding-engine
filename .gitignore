@@ -30,3 +30,4 @@ Thumbs.db
 *.log
 
 *.tsbuildinfo
+docs/loom-walkthrough.md
