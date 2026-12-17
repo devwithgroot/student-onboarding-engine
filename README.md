@@ -10,6 +10,8 @@ docker compose up --build
 
 Open http://localhost:5173 and log in as `admin@alcovia.test` / `admin123` (CRO: `priya.cro@alcovia.test` / `cro123`). Use **Demo controls** to fast-forward time, simulate payments, app events and provider failures.
 
+**Hosted demo:** https://student-onboarding-engine.vercel.app. Reviewer logins are shared privately. It runs on free Vercel and Render plans, so the first request after 15 idle minutes takes about a minute. See [docs/deployment.md](docs/deployment.md) for the setup and free-tier limits.
+
 ## Architecture
 
 The stack is FastAPI, PostgreSQL and SQLAlchemy/Alembic, with a separate worker process and a React/TypeScript admin panel. PostgreSQL is also the job queue and notification outbox. There is no Redis or message broker.

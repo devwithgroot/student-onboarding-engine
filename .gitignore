@@ -31,3 +31,6 @@ Thumbs.db
 
 *.tsbuildinfo
 docs/loom-walkthrough.md
+.secrets/
+.vercel/
+.env*.local

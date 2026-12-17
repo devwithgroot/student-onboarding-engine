@@ -3,6 +3,9 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../../app/auth";
 import { Button, ErrorBox, Field, inputClass } from "../../components/ui";
 
+// The well-known local passwords only exist in local/CI seeds; hosted demos use secret ones.
+const LOCAL_DEMO = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
 export function LoginPage() {
   const { user, login } = useAuth();
   const [email, setEmail] = useState("admin@alcovia.test");
@@ -34,7 +37,7 @@ export function LoginPage() {
         <Field label="Email" htmlFor="email">
           <input id="email" className={inputClass} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </Field>
-        <Field label="Password" htmlFor="password" hint="Demo: admin123 (admin) or cro123 (CRO)">
+        <Field label="Password" htmlFor="password" hint={LOCAL_DEMO ? "Demo: admin123 (admin) or cro123 (CRO)" : undefined}>
           <input id="password" className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
         {error ? <ErrorBox error={error} /> : null}

@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./credentials";
 
 test("admin triggers a payment and the parent completes registration", async ({ page, request }) => {
   // Start from known demo data.
-  const login = await request.post("/api/auth/login", { data: { email: "admin@alcovia.test", password: "admin123" } });
+  const login = await request.post("/api/auth/login", { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
   const { token } = await login.json();
   await request.post("/api/demo/reset", { headers: { Authorization: `Bearer ${token}` } });
   await request.post("/api/demo/clock/advance", { headers: { Authorization: `Bearer ${token}` }, data: { to_local_time: "11:00" } });
 
   await page.goto("/login");
-  await page.getByLabel("Email").fill("admin@alcovia.test");
-  await page.getByLabel("Password").fill("admin123");
+  await page.getByLabel("Email").fill(ADMIN_EMAIL);
+  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
