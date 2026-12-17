@@ -1,5 +1,8 @@
 # Free hosted demo
 
+- App: https://student-onboarding-engine.vercel.app
+- Backend health: https://student-onboarding-engine-api-xfuq.onrender.com/api/health
+
 | Part | Where | Plan |
 | --- | --- | --- |
 | React frontend | Vercel (`frontend/vercel.json`) | Hobby |
